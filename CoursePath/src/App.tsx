@@ -1,49 +1,59 @@
-import { useRef, useState, type FormEvent } from 'react'
+import { useState } from 'react'
 import './App.css'
 
+type Course = {
+  id: string
+  title: string
+  term: string
+}
+
+const courses: Course[] = [
+  {
+    id: 'figma-zacatecnici-2027-01-20',
+    title: 'Figma pro začátečníky',
+    term: '20. 1. 2027',
+  },
+]
+
 function App() {
-  const [idea, setIdea] = useState('')
-  const [hasError, setHasError] = useState(false)
-  const ideaInput = useRef<HTMLTextAreaElement>(null)
-
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-
-    if (!idea.trim()) {
-      setHasError(true)
-      ideaInput.current?.focus()
-      return
-    }
-
-    setHasError(false)
-  }
+  const [selectedCourse, setSelectedCourse] = useState<Course | null>(null)
 
   return (
     <main>
-      <h1>Nápadník</h1>
-      <p>Máte nápad, jak zlepšit výuku? Napište ho sem. Je to anonymní.</p>
+      <h1>Online prodej kurzů</h1>
+      <section aria-labelledby="courses-heading">
+        <h2 id="courses-heading">Nabídka kurzů</h2>
+        {courses.map((course) => (
+          <article key={course.id}>
+            <h3>{course.title}</h3>
+            <p>Termín: {course.term}</p>
+            <button type="button" onClick={() => setSelectedCourse(course)}>
+              Objednat kurz
+            </button>
+          </article>
+        ))}
+      </section>
 
-      <form onSubmit={handleSubmit} noValidate>
-        <label htmlFor="idea">Váš nápad</label>
-        <textarea
-          id="idea"
-          ref={ideaInput}
-          value={idea}
-          onChange={(event) => {
-            setIdea(event.target.value)
-            if (event.target.value.trim()) setHasError(false)
-          }}
-          aria-invalid={hasError}
-          aria-describedby={hasError ? 'idea-error idea-help' : 'idea-help'}
-        />
-        {hasError && (
-          <p id="idea-error" role="alert">
-            ⚠ Napište prosím svůj nápad.
-          </p>
-        )}
-        <p id="idea-help">Nepište prosím jména ani osobní údaje.</p>
-        <button type="submit">Odeslat nápad</button>
-      </form>
+      {selectedCourse && (
+        <section aria-labelledby="order-heading">
+          <h2 id="order-heading">Objednávka kurzu</h2>
+          <label htmlFor="selected-course">Vybraný kurz</label>
+          <select
+            id="selected-course"
+            value={selectedCourse.id}
+            onChange={(event) => {
+              const course = courses.find((item) => item.id === event.target.value)
+              if (course) setSelectedCourse(course)
+            }}
+          >
+            {courses.map((course) => (
+              <option key={course.id} value={course.id}>
+                {course.title} – {course.term}
+              </option>
+            ))}
+          </select>
+        </section>
+      )}
     </main>
   )
 }
